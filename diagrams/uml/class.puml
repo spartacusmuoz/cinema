@@ -1,0 +1,77 @@
+@startuml test
+skinparam classAttributeIconSize 0
+
+class Customer {
+  +customer_id: str
+  +name: str
+  +email: str
+}
+
+class Film {
+  +film_id: str
+  +title: str
+  +duration_minutes: int
+}
+
+class Seat {
+  +row: int
+  +number: int
+  +code(): str
+}
+
+class Auditorium {
+  +auditorium_id: str
+  +name: str
+  +rows: int
+  +seats_per_row: int
+  +all_seats(): List[Seat]
+  +is_seat_available(showtime_id, seat): bool
+  +reserve(showtime_id, seat): void
+  +release(showtime_id, seat): void
+}
+
+class Showtime {
+  +showtime_id: str
+  +starts_at: datetime
+  +price_eur: float
+  +auditorium_id: str
+}
+
+enum OrderStatus {
+  CREATED
+  PAID
+  CANCELLED
+}
+
+class Order {
+  +order_id: str
+  +status: OrderStatus
+  +created_at: datetime
+}
+
+class Ticket {
+  +ticket_id: str
+  +order_id: str
+  +seat_code: str
+  +qr_payload: str
+}
+
+Customer "1" -- "0..*" Order
+Film "1" -- "0..*" Showtime
+Showtime "1" --> "1" Auditorium : scheduled in
+Order "1" --> "1" Showtime
+Order "1" --> "1" Seat
+Order "0..1" --> "1" Ticket
+
+class TicketingService
+class SeatAvailabilityService
+class PaymentService
+class NotificationService
+
+TicketingService ..> SeatAvailabilityService
+TicketingService ..> PaymentService
+TicketingService ..> NotificationService
+TicketingService ..> Order
+TicketingService ..> Ticket
+
+@enduml 

@@ -1,0 +1,31 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title C4 - Components (Ticketing API)
+
+Container(api, "Ticketing API", "FastAPI", "Back-end per ticketing")
+
+ContainerDb(db, "MySQL", "MySQL", "Persistenza")
+
+Component(controller, "TicketingController", "FastAPI Router", "Endpoint REST (browse showtimes, purchase, cancel).")
+Component(ticketingSvc, "TicketingService", "Python", "Orchestrazione processo acquisto.")
+Component(seatSvc, "SeatAvailabilityService", "Python", "Disponibilità e lock posti.")
+Component(paymentSvc, "PaymentService", "Python", "Integrazione PSP / stub.")
+Component(orderRepo, "OrderRepository", "Python", "Accesso dati ordini.")
+Component(ticketRepo, "TicketRepository", "Python", "Accesso dati biglietti.")
+Component(catalogRepo, "CatalogRepository", "Python", "Film/spettacoli/sale.")
+Component(notificationSvc, "NotificationService", "Python", "Pubblica evento per notifica disponibilità.")
+
+Rel(controller, ticketingSvc, "Invoca")
+Rel(ticketingSvc, seatSvc, "Verifica / riserva")
+Rel(ticketingSvc, paymentSvc, "Paga")
+Rel(ticketingSvc, orderRepo, "CRUD")
+Rel(ticketingSvc, ticketRepo, "Scrive ticket")
+Rel(ticketingSvc, catalogRepo, "Legge catalogo")
+Rel(ticketingSvc, notificationSvc, "Notifica (bonus)")
+
+Rel(orderRepo, db, "SQL")
+Rel(ticketRepo, db, "SQL")
+Rel(catalogRepo, db, "SQL")
+
+@enduml

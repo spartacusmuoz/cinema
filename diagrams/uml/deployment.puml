@@ -1,0 +1,32 @@
+@startuml test
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+node "Laptop Client\n(Windows/macOS/Linux)" as laptop {
+  artifact "CLI App\n(main.py)" as cli
+}
+
+node "Mobile Client\n(Android/iOS)" as mobile {
+  artifact "Mobile App\n(Booking Client)" as app
+}
+
+node "Linux Server\n(Ubuntu 22.04)\nCPU: 4 vCPU\nRAM: 8 GB" as server {
+  node "Docker Runtime\n(Bonus)" as docker {
+    artifact "FastAPI Backend\n(ticketing-api)" as fastapi
+  }
+}
+
+database "MySQL Server\n(8.x)\nStorage: SSD" as mysql
+
+laptop --> fastapi : HTTPS / REST
+mobile --> fastapi : HTTPS / REST
+fastapi --> mysql : TCP 3306\nSQL
+
+note right of fastapi
+In questo progetto la CLI
+chiama direttamente i services,
+ma il deployment rappresenta
+il caso target con API REST.
+end note
+
+@enduml 

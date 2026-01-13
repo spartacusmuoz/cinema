@@ -1,0 +1,37 @@
+@startuml test
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Cliente" as Customer
+actor "Sistema Pagamento\n(PSP)" as PSP
+actor "Sistema Notifiche" as Notifier
+
+rectangle "Sistema Ticketing Cinema" as System {
+  usecase "Visualizzare catalogo\nfilm e spettacoli" as UC1
+  usecase "Selezionare spettacolo" as UC2
+  usecase "Verificare disponibilità\nposti" as UC3
+  usecase "Selezionare posto" as UC4
+  usecase "Acquistare biglietto" as UC5
+  usecase "Pagare ordine" as UC6
+  usecase "Ricevere biglietto\n(QR / codice)" as UC7
+  usecase "Iscriversi a notifica\nposti disponibili (bonus)" as UC8
+  usecase "Ricevere notifica\nasincrona (bonus)" as UC9
+}
+
+Customer --> UC1
+Customer --> UC2
+Customer --> UC3
+Customer --> UC4
+Customer --> UC5
+UC5 .> UC6 : <<include>>
+UC5 .> UC7 : <<include>>
+
+PSP --> UC6
+
+Customer --> UC8
+Notifier --> UC9
+Customer --> UC9
+
+UC3 .> UC8 : <<extend>>\n(se posti esauriti)
+
+@enduml

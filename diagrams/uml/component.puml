@@ -1,0 +1,41 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "Cinema Ticketing" {
+  [CLI App] as cli
+
+  component "Ticketing API\n(FastAPI)\n<<optional>>" as api
+  component "Ticketing Service" as svc
+  component "Seat Availability\nService" as seat
+  component "Payment Service" as pay
+  component "Notification Service\n(Async)" as notif
+
+  interface "ITicketing" as iticket
+  interface "ISeatAvailability" as iseat
+  interface "IPayment" as ipay
+  interface "INotification" as inotif
+
+  database "MySQL\n<<optional>>" as db
+  component "Repositories\n(Film/Showtime/Order/Ticket)" as repo
+  interface "IRepositories" as irepo
+}
+
+cli --> iticket
+api --> iticket
+iticket <|.. svc
+
+svc --> iseat
+iseat <|.. seat
+
+svc --> ipay
+ipay <|.. pay
+
+svc --> irepo
+irepo <|.. repo
+repo --> db
+
+svc --> inotif
+inotif <|.. notif
+
+@enduml

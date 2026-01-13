@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_1"
+  targetNamespace="http://example.com/cinema-ticketing">
+
+  <bpmn:process id="Process_TicketPurchase" name="Acquisto Biglietto Cinema" isExecutable="false">
+
+    <bpmn:startEvent id="StartEvent_1" name="Inizio acquisto" />
+
+    <bpmn:task id="Task_SelectShowtime" name="Scelta spettacolo (film/data/ora)" />
+    <bpmn:task id="Task_CheckAvailability" name="Verifica disponibilità posti" />
+
+    <bpmn:exclusiveGateway id="Gateway_Available" name="Posti disponibili?" />
+
+    <bpmn:task id="Task_SelectSeat" name="Selezione posto" />
+    <bpmn:task id="Task_CreateOrder" name="Creazione ordine / prenotazione posto" />
+    <bpmn:task id="Task_Payment" name="Pagamento" />
+    <bpmn:exclusiveGateway id="Gateway_Paid" name="Pagamento ok?" />
+    <bpmn:task id="Task_IssueTicket" name="Emissione biglietto (QR/codice)" />
+    <bpmn:endEvent id="EndEvent_Success" name="Acquisto completato" />
+
+    <bpmn:task id="Task_NotifySoldOut" name="Notifica: posti esauriti" />
+    <bpmn:exclusiveGateway id="Gateway_Subscribe" name="Iscrizione notifica?" />
+    <bpmn:task id="Task_RegisterSubscription" name="Registra richiesta notifica (bonus)" />
+
+    <!-- Bonus: notifica asincrona quando si libera un posto -->
+    <bpmn:intermediateCatchEvent id="Event_SeatAvailable" name="Evento: posto disponibile (async)">
+      <bpmn:messageEventDefinition id="MessageEventDefinition_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:task id="Task_SendAsyncNotification" name="Invia notifica asincrona al cliente (bonus)" />
+    <bpmn:endEvent id="EndEvent_SoldOut" name="Fine (posti esauriti)" />
+    <bpmn:endEvent id="EndEvent_PaymentFailed" name="Fine (pagamento fallito)" />
+
+    <!-- Sequence flows -->
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="Task_SelectShowtime" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_SelectShowtime" targetRef="Task_CheckAvailability" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_CheckAvailability" targetRef="Gateway_Available" />
+
+    <bpmn:sequenceFlow id="Flow_Available_Yes" sourceRef="Gateway_Available" targetRef="Task_SelectSeat">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">postiDisponibili == true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Available_No" sourceRef="Gateway_Available" targetRef="Task_NotifySoldOut">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">postiDisponibili == false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_SelectSeat" targetRef="Task_CreateOrder" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_CreateOrder" targetRef="Task_Payment" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Payment" targetRef="Gateway_Paid" />
+
+    <bpmn:sequenceFlow id="Flow_Paid_Yes" sourceRef="Gateway_Paid" targetRef="Task_IssueTicket">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">pagamentoOK == true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Paid_No" sourceRef="Gateway_Paid" targetRef="EndEvent_PaymentFailed">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">pagamentoOK == false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_IssueTicket" targetRef="EndEvent_Success" />
+
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_NotifySoldOut" targetRef="Gateway_Subscribe" />
+    <bpmn:sequenceFlow id="Flow_Sub_Yes" sourceRef="Gateway_Subscribe" targetRef="Task_RegisterSubscription">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">vuoleNotifica == true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Sub_No" sourceRef="Gateway_Subscribe" targetRef="EndEvent_SoldOut">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">vuoleNotifica == false</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="Task_RegisterSubscription" targetRef="Event_SeatAvailable" />
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="Event_SeatAvailable" targetRef="Task_SendAsyncNotification" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_SendAsyncNotification" targetRef="EndEvent_SoldOut" />
+
+  </bpmn:process>
+
+  <!-- Minimal DI for bpmn.io auto-layout (optional, kept simple) -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_TicketPurchase" />
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions> 

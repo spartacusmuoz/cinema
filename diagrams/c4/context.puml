@@ -1,0 +1,16 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title C4 - System Context (Cinema Ticketing)
+
+Person(customer, "Cliente", "Seleziona film/spettacolo, posto e acquista il biglietto.")
+System(ticketing, "Sistema Ticketing Cinema", "Gestisce disponibilità posti, ordini e biglietti.")
+
+System_Ext(psp, "Payment Service Provider", "Elabora pagamenti elettronici.")
+System_Ext(notifier, "Notification Provider", "Invio email/push (asincrono).")
+
+Rel(customer, ticketing, "Acquista biglietti", "CLI / Mobile / Web")
+Rel(ticketing, psp, "Richiede pagamento", "HTTPS")
+Rel(ticketing, notifier, "Invia notifica disponibilità", "Async message")
+
+@enduml

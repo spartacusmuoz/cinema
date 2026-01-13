@@ -1,0 +1,27 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title C4 - Containers (Cinema Ticketing)
+
+Person(customer, "Cliente")
+
+System_Boundary(s1, "Cinema Ticketing") {
+  Container(cli, "CLI App", "Python", "Interfaccia linea di comando per acquisto biglietti.")
+  Container(api, "Ticketing API", "FastAPI (Python)", "Espone API REST per client mobile/laptop.")
+  ContainerDb(db, "MySQL", "MySQL 8.x", "Persiste catalogo, ordini, biglietti, prenotazioni.")
+  ContainerQueue(bus, "Message Broker", "RabbitMQ/SQS (opz.)", "Eventi per notifiche asincrone.")
+}
+
+System_Ext(psp, "PSP", "Pagamento elettronico")
+System_Ext(notifier, "Notification Provider", "Email/Push")
+
+Rel(customer, cli, "Usa", "Terminale")
+Rel(customer, api, "Usa", "HTTPS/JSON")
+
+Rel(cli, api, "Opz.: chiama", "HTTPS/JSON")
+Rel(api, db, "Legge/Scrive", "SQL")
+Rel(api, psp, "Pagamento", "HTTPS")
+Rel(api, bus, "Pubblica eventi", "AMQP")
+Rel(bus, notifier, "Consegna notifiche", "Async")
+
+@enduml
